@@ -19,18 +19,21 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Find project folder
+      - name: Unzip and find project
         run: |
+          for z in $(find . -maxdepth 2 -name '*.zip' -not -path './.git*'); do
+            echo "압축 풀기: $z"
+            unzip -o -q "$z" -d "_src_$(basename "$z" .zip)"
+          done
           FILE=$(grep -rl --include=settings.gradle.kts 'CommuteNav' . | head -n1)
           if [ -z "$FILE" ]; then
-            echo "settings.gradle.kts(CommuteNav)를 찾지 못했어요. 업로드된 파일 목록:"
-            find . -maxdepth 3 -not -path './.git*' | sort
+            echo "프로젝트를 찾지 못했어요. 파일 목록:"
+            find . -maxdepth 4 -not -path './.git*' | sort
             exit 1
           fi
           DIR=$(dirname "$FILE")
           echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
           echo "프로젝트 위치: $DIR"
-          ls -la "$DIR"
 
       - name: Build
         working-directory: ${{ env.PROJECT_DIR }}
