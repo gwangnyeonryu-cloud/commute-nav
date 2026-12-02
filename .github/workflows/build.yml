@@ -22,3 +22,21 @@ jobs:
       - name: Find project folder
         run: |
           FILE=$(grep -rl --include=settings.gradle.kts 'CommuteNav' . | head -n1)
+          if [ -z "$FILE" ]; then
+            echo "settings.gradle.kts(CommuteNav)를 찾지 못했어요. 업로드된 파일 목록:"
+            find . -maxdepth 3 -not -path './.git*' | sort
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+          echo "프로젝트 위치: $DIR"
+          ls -la "$DIR"
+
+      - name: Build
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: commute-nav-apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
